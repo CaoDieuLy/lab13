@@ -41,6 +41,9 @@ uvicorn app.main:app --reload
 # Generate requests (use --concurrency 5 to test parallel bottlenecks)
 python scripts/load_test.py --concurrency 5
 
+# Open built-in monitoring dashboard
+# http://127.0.0.1:8000/dashboard
+
 # Inject failures live
 python scripts/inject_incident.py --scenario rag_slow
 
@@ -58,6 +61,7 @@ app/
   middleware.py          correlation ID middleware
   pii.py                 scrubbing helpers
   tracing.py             Langfuse helpers
+  dashboard.py           built-in 6-panel dashboard page
   schemas.py             request/response/log models
   metrics.py             in-memory metrics helpers
   incidents.py           toggles for injected failures

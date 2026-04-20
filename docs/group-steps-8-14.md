@@ -67,7 +67,13 @@ Required fields for dashboard:
 - `tokens_in_total`, `tokens_out_total`
 - `quality_avg`
 
-## Step 12 - Build dashboard (required, currently pending)
+## Step 12 - Dashboard (implemented in app)
+
+Open:
+
+```text
+http://127.0.0.1:8000/dashboard
+```
 
 Must include 6 panels:
 
