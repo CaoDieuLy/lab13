@@ -11,10 +11,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--scenario", required=True, choices=["rag_slow", "tool_fail", "cost_spike"])
     parser.add_argument("--disable", action="store_true")
+    parser.add_argument("--base-url", default=BASE_URL, help="Target app base URL")
     args = parser.parse_args()
+    base_url = args.base_url.rstrip("/")
 
     path = f"/incidents/{args.scenario}/disable" if args.disable else f"/incidents/{args.scenario}/enable"
-    r = httpx.post(f"{BASE_URL}{path}", timeout=10.0)
+    r = httpx.post(f"{base_url}{path}", timeout=10.0)
     print(r.status_code, r.json())
 
 

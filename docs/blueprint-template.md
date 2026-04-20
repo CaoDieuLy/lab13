@@ -80,6 +80,6 @@
 ---
 
 ## 6. Bonus Items (Optional)
-- [BONUS_COST_OPTIMIZATION]: (Description + Evidence)
-- [BONUS_AUDIT_LOGS]: (Description + Evidence)
-- [BONUS_CUSTOM_METRIC]: (Description + Evidence)
+- [BONUS_COST_OPTIMIZATION]: (Use `data/bonus_report.json` + screenshot `docs/evidence/08-cost-before-after.png`)
+- [BONUS_AUDIT_LOGS]: (Use `data/audit.jsonl` + screenshot `docs/evidence/10-audit-log-proof.png`)
+- [BONUS_CUSTOM_METRIC]: (Automation proof from `scripts/bonus_automation.py` + screenshot `docs/evidence/11-bonus-automation-output.png`)

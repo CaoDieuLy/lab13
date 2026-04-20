@@ -22,6 +22,8 @@ Store required screenshots for grading in this folder.
 - `07-incident-before-after.png`
 - `08-cost-before-after.png`
 - `09-auto-instrumentation-proof.png`
+- `10-audit-log-proof.png`
+- `11-bonus-automation-output.png`
 
 ## Recommended process
 

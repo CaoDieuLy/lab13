@@ -63,6 +63,60 @@ def render_dashboard_html() -> str:
       gap: 12px;
     }
 
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .summary-card {
+      grid-column: span 3;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+
+    .summary-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .control-card {
+      grid-column: span 3;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
     .panel {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -145,6 +199,7 @@ def render_dashboard_html() -> str:
 
     @media (max-width: 920px) {
       .span-6, .span-4 { grid-column: span 12; }
+      .summary-card, .control-card { grid-column: span 12; }
     }
   </style>
 </head>
@@ -157,6 +212,25 @@ def render_dashboard_html() -> str:
         <span>Auto refresh: 15s</span> |
         <span id="last-updated">Last updated: --</span>
       </div>
+    </section>
+
+    <section class="summary-grid">
+      <article class="summary-card">
+        <div class="summary-title">Latency SLO Health (P95 <= 3000ms)</div>
+        <div class="summary-value" id="summary-latency-health">Healthy</div>
+      </article>
+      <article class="summary-card">
+        <div class="summary-title">Error SLO Health (<= 2%)</div>
+        <div class="summary-value" id="summary-error-health">Healthy</div>
+      </article>
+      <article class="summary-card">
+        <div class="summary-title">Daily Budget Usage</div>
+        <div class="summary-value" id="summary-budget-usage">0.0%</div>
+      </article>
+      <article class="control-card">
+        <button id="refresh-btn" class="btn" type="button">Refresh now</button>
+        <button id="pause-btn" class="btn" type="button">Pause</button>
+      </article>
     </section>
 
     <section class="grid">
@@ -232,6 +306,7 @@ def render_dashboard_html() -> str:
     const ERROR_THRESHOLD_PCT = 2.0;
     const QUALITY_THRESHOLD = 0.75;
     const DAILY_BUDGET_USD = 2.5;
+    let isPaused = false;
 
     const history = [];
 
@@ -323,6 +398,22 @@ def render_dashboard_html() -> str:
       qBadge.textContent = qualityAvg >= QUALITY_THRESHOLD ? "On target" : "Below target";
     }
 
+    function updateSummary(latP95, errorRate, totalCost) {
+      const latencyHealth = document.getElementById("summary-latency-health");
+      const errorHealth = document.getElementById("summary-error-health");
+      const budgetUsage = document.getElementById("summary-budget-usage");
+
+      latencyHealth.textContent = latP95 <= LATENCY_SLO_MS ? "Healthy" : "At risk";
+      latencyHealth.style.color = latP95 <= LATENCY_SLO_MS ? "#16a34a" : "#dc2626";
+
+      errorHealth.textContent = errorRate <= ERROR_THRESHOLD_PCT ? "Healthy" : "At risk";
+      errorHealth.style.color = errorRate <= ERROR_THRESHOLD_PCT ? "#16a34a" : "#dc2626";
+
+      const usedPct = DAILY_BUDGET_USD > 0 ? (totalCost / DAILY_BUDGET_USD) * 100 : 0;
+      budgetUsage.textContent = usedPct.toFixed(1) + "%";
+      budgetUsage.style.color = usedPct <= 100 ? "#16a34a" : "#dc2626";
+    }
+
     function updateDashboard(sample) {
       const prev = history.length ? history[history.length - 1] : null;
       const errorCount = sumObjectValues(sample.error_breakdown);
@@ -375,6 +466,7 @@ def render_dashboard_html() -> str:
       bar.textContent = "Output share " + outPct.toFixed(1) + "%";
 
       updateBadges(sample.latency_p95, errorRate, sample.quality_avg);
+      updateSummary(sample.latency_p95, errorRate, sample.total_cost_usd);
       renderErrorBreakdown(sample.error_breakdown || {});
 
       drawSeries("latency-chart", history.map(x => x.latency_p95), {
@@ -409,6 +501,7 @@ def render_dashboard_html() -> str:
     }
 
     async function fetchMetrics() {
+      if (isPaused) return;
       try {
         const res = await fetch("/metrics", { cache: "no-store" });
         if (!res.ok) return;
@@ -421,6 +514,12 @@ def render_dashboard_html() -> str:
 
     fetchMetrics();
     setInterval(fetchMetrics, REFRESH_MS);
+
+    document.getElementById("refresh-btn").addEventListener("click", fetchMetrics);
+    document.getElementById("pause-btn").addEventListener("click", function () {
+      isPaused = !isPaused;
+      this.textContent = isPaused ? "Resume" : "Pause";
+    });
   </script>
 </body>
 </html>

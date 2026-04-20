@@ -134,3 +134,28 @@ Record in report:
 Optional capture:
 
 - `docs/evidence/07-incident-before-after.png`
+
+## Bonus execution (all 4 items)
+
+1. Cost optimization (+3):
+   - Run:
+   ```bash
+   python scripts/bonus_automation.py --rounds 2
+   ```
+   - Use `data/bonus_report.json` as before/after evidence.
+
+2. Dashboard quality (+3):
+   - Use built-in `/dashboard` with live SLO summary, controls, and 6 required panels.
+   - Capture polished full-page screenshot.
+
+3. Automation (+2):
+   - `scripts/bonus_automation.py` is a one-command workflow for baseline/optimized comparison.
+   - Capture terminal output and saved report path.
+
+4. Audit logs (+2):
+   - Verify `data/audit.jsonl` contains events:
+     - `chat_request_received`
+     - `chat_response_sent`
+     - `incident_enabled` / `incident_disabled`
+     - `cost_optimization_enabled` / `cost_optimization_disabled`
+   - Capture one screenshot proving separated audit stream.

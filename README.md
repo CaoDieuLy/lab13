@@ -44,8 +44,15 @@ python scripts/load_test.py --concurrency 5
 # Open built-in monitoring dashboard
 # http://127.0.0.1:8000/dashboard
 
+# Bonus automation: compare baseline vs optimized cost and export report
+python scripts/bonus_automation.py --rounds 2
+
 # Inject failures live
 python scripts/inject_incident.py --scenario rag_slow
+
+# Toggle cost optimization mode
+curl -X POST http://127.0.0.1:8000/optimization/enable
+curl -X POST http://127.0.0.1:8000/optimization/disable
 
 # Check your implementation progress
 python scripts/validate_logs.py
@@ -67,6 +74,7 @@ app/
   incidents.py           toggles for injected failures
   mock_llm.py            deterministic fake LLM
   mock_rag.py            deterministic fake retrieval
+  audit.py               separate audit log writer
 config/
   slo.yaml               starter SLOs
   alert_rules.yaml       starter alerts

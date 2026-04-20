@@ -25,9 +25,17 @@ class FakeLLM:
         self.model = model
 
     def generate(self, prompt: str) -> FakeResponse:
-        time.sleep(0.15)
+        lowered_model = self.model.lower()
+        if "haiku" in lowered_model:
+            time.sleep(0.08)
+        else:
+            time.sleep(0.15)
+
         input_tokens = max(20, len(prompt) // 4)
-        output_tokens = random.randint(80, 180)
+        if "haiku" in lowered_model:
+            output_tokens = random.randint(50, 120)
+        else:
+            output_tokens = random.randint(80, 180)
         if STATE["cost_spike"]:
             output_tokens *= 4
         answer = (
