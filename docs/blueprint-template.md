@@ -55,6 +55,8 @@
 
 ## 5. Individual Contributions & Evidence
 
+> Fill Section 5 when each member is ready with personal commit/PR evidence.
+
 ### [MEMBER_A_NAME]
 - [TASKS_COMPLETED]: 
 - [EVIDENCE_LINK]: (Link to specific commit or PR)

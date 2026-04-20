@@ -13,7 +13,7 @@ from .metrics import record_error, snapshot
 from .middleware import CorrelationIdMiddleware
 from .pii import hash_user_id, summarize_text
 from .schemas import ChatRequest, ChatResponse
-from .tracing import tracing_enabled
+from .tracing import propagate_attributes, tracing_enabled
 
 configure_logging()
 log = get_logger()
@@ -59,12 +59,19 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
         payload={"message_preview": summarize_text(body.message)},
     )
     try:
-        result = agent.run(
-            user_id=body.user_id,
-            feature=body.feature,
+        # Langfuse v4 can bo sung trace attributes qua propagate_attributes.
+        with propagate_attributes(
+            user_id=hash_user_id(body.user_id),
             session_id=body.session_id,
-            message=body.message,
-        )
+            tags=["lab", body.feature, agent.model],
+            trace_name="run",
+        ):
+            result = agent.run(
+                user_id=body.user_id,
+                feature=body.feature,
+                session_id=body.session_id,
+                message=body.message,
+            )
         log.info(
             "response_sent",
             service="api",

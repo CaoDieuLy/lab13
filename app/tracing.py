@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import os
 from typing import Any
 
@@ -9,7 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 try:
-    from langfuse import get_client, observe
+    from langfuse import get_client, observe, propagate_attributes
     langfuse_context = get_client()
 except Exception:  # pragma: no cover
     def observe(*args: Any, **kwargs: Any):
@@ -17,10 +18,10 @@ except Exception:  # pragma: no cover
             return func
         return decorator
 
-    class _DummyContext:
-        def update_current_trace(self, **kwargs: Any) -> None:
-            return None
+    def propagate_attributes(*args: Any, **kwargs: Any):
+        return contextlib.nullcontext()
 
+    class _DummyContext:
         def update_current_generation(self, **kwargs: Any) -> None:
             return None
 

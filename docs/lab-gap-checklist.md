@@ -14,6 +14,9 @@ Last audit date: 2026-04-20
   - Missing required fields: `0`
   - Missing enrichment: `0`
   - PII leaks: `0`
+- [x] Langfuse runtime compatibility fixed:
+  - Removed deprecated `update_current_trace` usage (Langfuse v4+)
+  - Trace attributes now propagated via `propagate_attributes(...)`
 - [x] Alert rules file has at least 3 rules:
   - `high_latency_p95`
   - `high_error_rate`
@@ -34,6 +37,9 @@ Last audit date: 2026-04-20
 - [ ] Dashboard evidence:
   - One screenshot showing all 6 required panels
   - Visible units and threshold/SLO line
+- [ ] Dashboard implementation itself:
+  - Build a real monitoring board (Grafana/Looker Studio/Google Sheets acceptable)
+  - Use `/metrics` data source and map all 6 required panels
 - [ ] Alert evidence:
   - Screenshot of alert rules and runbook link
 - [ ] Incident response write-up:
@@ -98,3 +104,13 @@ python scripts/inject_incident.py --scenario rag_slow
 python scripts/load_test.py --concurrency 5
 python scripts/inject_incident.py --scenario rag_slow --disable
 ```
+
+## 6) Group-only docs to update (skip individual docs for now)
+
+- [ ] `docs/blueprint-template.md`:
+  - Fill sections 1-4 only (group metadata, group performance, technical evidence, incident response)
+  - Leave section 5 (individual contributions) blank until team is ready
+- [ ] `docs/evidence/README.md`:
+  - Ensure all required screenshot files exist with exact names
+- [ ] `docs/dashboard-spec.md`:
+  - Verify final dashboard matches all quality constraints before screenshot
