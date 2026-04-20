@@ -11,7 +11,7 @@ from .audit import write_audit_event
 from .dashboard import render_dashboard_html
 from .incidents import disable, enable, status
 from .logging_config import configure_logging, get_logger
-from .metrics import record_error, snapshot
+from .metrics import history, record_error, snapshot
 from .middleware import CorrelationIdMiddleware
 from .pii import hash_user_id, summarize_text
 from .schemas import ChatRequest, ChatResponse
@@ -48,6 +48,16 @@ async def health() -> dict:
 @app.get("/metrics")
 async def metrics() -> dict:
     return snapshot()
+
+
+@app.get("/metrics/history")
+async def metrics_history(window_seconds: int = 3600, max_points: int = 180) -> dict:
+    return {
+        "window_seconds": window_seconds,
+        "max_points": max_points,
+        "current": snapshot(),
+        "points": history(window_seconds=window_seconds, max_points=max_points),
+    }
 
 
 @app.get("/dashboard", response_class=HTMLResponse)
