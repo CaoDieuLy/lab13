@@ -4,7 +4,6 @@ import os
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
-from dotenv import load_dotenv
 from structlog.contextvars import bind_contextvars
 
 from .agent import LabAgent
@@ -15,9 +14,6 @@ from .middleware import CorrelationIdMiddleware
 from .pii import hash_user_id, summarize_text
 from .schemas import ChatRequest, ChatResponse
 from .tracing import tracing_enabled
-
-# Nap bien moi truong tu file .env de dung key Langfuse trong local.
-load_dotenv()
 
 configure_logging()
 log = get_logger()

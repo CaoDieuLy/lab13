@@ -3,8 +3,14 @@ from __future__ import annotations
 import os
 from typing import Any
 
+from dotenv import load_dotenv
+
+# Nap .env som de Langfuse client doc duoc key ngay khi import module.
+load_dotenv()
+
 try:
-    from langfuse.decorators import observe, langfuse_context
+    from langfuse import get_client, observe
+    langfuse_context = get_client()
 except Exception:  # pragma: no cover
     def observe(*args: Any, **kwargs: Any):
         def decorator(func):
@@ -15,7 +21,7 @@ except Exception:  # pragma: no cover
         def update_current_trace(self, **kwargs: Any) -> None:
             return None
 
-        def update_current_observation(self, **kwargs: Any) -> None:
+        def update_current_generation(self, **kwargs: Any) -> None:
             return None
 
     langfuse_context = _DummyContext()
